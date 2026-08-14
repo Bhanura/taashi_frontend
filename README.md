@@ -1,36 +1,73 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+## Module
 
-## Getting Started
+**Core Time Management Engine**
 
-First, run the development server:
+## Objective
 
-```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+Provide a structured system for users to manage standalone tasks, recurring routines, and multi-task projects, featuring automated task generation and dynamic priority scoring.
+
+---
+
+# 1. Database Architecture (The Models)
+
+We will use three distinct collections in MongoDB.
+
+## Projects Collection
+
+* `id`: Unique identifier.
+* `user_id`: The owner of the project.
+* `title`: Project name.
+* `description`: Scope of work.
+* `deadline`: Final due date.
+* `health_score`: Float (calculated dynamically).
+
+---
+
+## Routines Collection (The Blueprint)
+
+* `id`: Unique identifier.
+* `user_id`: The owner of the routine.
+* `title`: Name of the habit/routine.
+* `rrule_string`: Industry-standard recurrence rule (e.g., `FREQ=WEEKLY;BYDAY=MO,WE,FR`).
+* `start_date`: When the routine begins.
+* `end_date`: When the routine permanently stops (optional).
+
+---
+
+## Tasks Collection (The Action Items)
+
+* `id`: Unique identifier.
+* `user_id`: The owner of the task.
+* `title`: What needs to be done.
+* `deadline`: Exact date and time it is due.
+* `status`: String (`"Pending"`, `"Completed"`, `"Missed"`).
+* `project_id`: (Optional) Links task to a Project.
+* `routine_id`: (Optional) Links task to a Routine blueprint.
+
+---
+
+# 2. Core Business Logic
+
+## The Spawner Engine
+
+When a Routine is created, the backend uses an RRULE parser to calculate the future dates and instantly "spawns" individual Task documents in the database for a set horizon (e.g., the next 30 days).
+
+---
+
+## Dynamic Priority (Health Score)
+
+### Formula
+
+```text
+(Completed Tasks / Total Project Tasks) / (Days Passed / Total Project Days)
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+### Tiers
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
-
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
-
-## Learn More
-
-To learn more about Next.js, take a look at the following resources:
-
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+| Health Score | Status                 |
+| ------------ | ---------------------- |
+| > 1.0        | Green / Safe           |
+| 0.8 - 1.0    | Yellow / Warning       |
+| < 0.8        | Orange / High Priority |
+| < 0.5        | Red / Critical         |
+|              |                        |

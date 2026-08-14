@@ -1,13 +1,14 @@
-"use client";
-import LogoutButton from "../../../../components/LogoutButton";
+import DailyTimeline from "../../../../components/timeline/DailyTimeline";
 
 export default function DashboardPage() {
     return (
-        <div className="min-h-screen flex items-center justify-center bg-gradient-to-r from-blue-100 to-blue-300">
-            <h1 className="text-4xl font-bold text-gray-800">Welcome to Your Dashboard!</h1>
-            <div className="absolute top-4 right-4">
-                <LogoutButton />
-            </div>
+        <div className="max-w-5xl mx-auto">
+            <header className="mb-8">
+                <h1 className="text-3xl font-bold text-gray-900">Good Morning, Bhanura</h1>
+                <p className="text-gray-500 mt-1">Here is how your day is shaping up.</p>
+            </header>
+
+            <DailyTimeline />
         </div>
     );
 }
